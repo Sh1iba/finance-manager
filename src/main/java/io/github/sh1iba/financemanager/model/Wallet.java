@@ -1,5 +1,8 @@
 package io.github.sh1iba.financemanager.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -13,10 +16,20 @@ public class Wallet {
     private final Map<UUID, Budget> budgets;
 
     public Wallet(String ownerLogin) {
+        this(ownerLogin, List.of(), Map.of(), Map.of());
+    }
+
+    @JsonCreator
+    public Wallet(
+            @JsonProperty(value = "ownerLogin", required = true) String ownerLogin,
+            @JsonProperty(value = "transactions", required = true) List<Transaction> transactions,
+            @JsonProperty(value = "categories", required = true) Map<UUID, Category> categories,
+            @JsonProperty(value = "budgets", required = true) Map<UUID, Budget> budgets
+    ) {
         this.ownerLogin = ownerLogin;
-        this.transactions = new ArrayList<>();
-        this.categories = new LinkedHashMap<>();
-        this.budgets = new LinkedHashMap<>();
+        this.transactions = new ArrayList<>(transactions);
+        this.categories = new LinkedHashMap<>(categories);
+        this.budgets = new LinkedHashMap<>(budgets);
     }
 
     public String getOwnerLogin() {

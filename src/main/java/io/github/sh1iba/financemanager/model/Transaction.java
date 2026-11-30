@@ -1,5 +1,8 @@
 package io.github.sh1iba.financemanager.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -16,13 +19,14 @@ public class Transaction {
         this(UUID.randomUUID(), type, amount, categoryId, LocalDateTime.now(), "");
     }
 
+    @JsonCreator
     public Transaction(
-            UUID id,
-            TransactionType type,
-            BigDecimal amount,
-            UUID categoryId,
-            LocalDateTime date,
-            String description
+            @JsonProperty("id") UUID id,
+            @JsonProperty("type") TransactionType type,
+            @JsonProperty("amount") BigDecimal amount,
+            @JsonProperty("categoryId") UUID categoryId,
+            @JsonProperty("date") LocalDateTime date,
+            @JsonProperty("description") String description
     ) {
         this.id = id;
         this.type = type;

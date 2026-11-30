@@ -1,5 +1,8 @@
 package io.github.sh1iba.financemanager.model;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import java.util.UUID;
 
 public class Category {
@@ -7,7 +10,8 @@ public class Category {
     private String name;
     private final TransactionType type;
 
-    public Category(UUID id, String name, TransactionType type) {
+    @JsonCreator
+    public Category(@JsonProperty("id") UUID id, @JsonProperty("name") String name, @JsonProperty("type") TransactionType type) {
         this.id = id;
         this.name = name;
         this.type = type;
