@@ -106,6 +106,7 @@ public class ConsoleApp {
     private void handleUserCommand(String command) {
         switch (command) {
             case "category" -> createCategory();
+            case "categories" -> printer.printCategories(currentWallet.getCategories().values());
             case "income" -> recordTransaction(TransactionType.INCOME);
             case "expense" -> recordTransaction(TransactionType.EXPENSE);
             case "balance" -> showBalance();

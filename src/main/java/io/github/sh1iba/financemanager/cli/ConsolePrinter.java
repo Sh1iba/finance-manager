@@ -2,17 +2,61 @@ package io.github.sh1iba.financemanager.cli;
 
 import io.github.sh1iba.financemanager.dto.BudgetStatus;
 import io.github.sh1iba.financemanager.dto.FinancialReport;
+import io.github.sh1iba.financemanager.model.Category;
+import io.github.sh1iba.financemanager.model.TransactionType;
 
 import java.math.BigDecimal;
+import java.util.Collection;
 import java.util.List;
 
 public class ConsolePrinter {
     public void printHelp(boolean authorized) {
         if (authorized) {
-            System.out.println("Команды: category, income, expense, balance, budget, budgets, report, export, transfer, logout, help, exit");
+            System.out.print("""
+                    Кошелёк
+                      categories  Список категорий
+                      category    Создать категорию
+                      income      Записать доход
+                      expense     Записать расход
+                      balance     Посмотреть баланс
+                      transfer    Перевести деньги
+
+                    Бюджеты и отчёты
+                      budget      Установить лимит
+                      budgets     Посмотреть лимиты и остатки
+                      report      Показать отчёт
+                      export      Сохранить отчёт в файл
+
+                      logout      Выйти из аккаунта
+                      help        Показать справку
+                      exit        Закрыть приложение
+                    """);
         } else {
             System.out.println("Команды: register, login, help, exit");
         }
+    }
+
+    public void printCategories(Collection<Category> categories) {
+        if (categories.isEmpty()) {
+            System.out.println("Категорий пока нет. Создайте первую командой category.");
+            return;
+        }
+        printCategoryGroup("Категории доходов", categories, TransactionType.INCOME);
+        printCategoryGroup("Категории расходов", categories, TransactionType.EXPENSE);
+    }
+
+    private void printCategoryGroup(String title, Collection<Category> categories, TransactionType type) {
+        System.out.println(title + ":");
+        List<String> names = categories.stream()
+                .filter(category -> category.getType() == type)
+                .map(Category::getName)
+                .sorted(String.CASE_INSENSITIVE_ORDER)
+                .toList();
+        if (names.isEmpty()) {
+            System.out.println("  Нет категорий");
+            return;
+        }
+        names.forEach(name -> System.out.println("  - " + name));
     }
 
     public void printPrompt(String prompt) {

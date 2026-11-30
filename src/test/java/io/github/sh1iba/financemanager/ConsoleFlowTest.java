@@ -41,6 +41,18 @@ class ConsoleFlowTest {
         assertEquals(0, report.get("totalExpense").asInt());
     }
 
+    @Test
+    void listsCategoriesWithoutTransactionsByTypeAfterRestart() throws Exception {
+        String initial = run("register", "alice", "test-password", "login", "alice", "test-password",
+                "categories", "category", "Salary", "income", "category", "Taxi", "expense",
+                "category", "Food", "expense", "exit");
+        assertTrue(initial.contains("Категорий пока нет"), initial);
+
+        String output = run("login", "alice", "test-password", "categories", "exit").replace("\r\n", "\n");
+        assertTrue(output.contains("Категории доходов:\n  - Salary\n"), output);
+        assertTrue(output.contains("Категории расходов:\n  - Food\n  - Taxi\n"), output);
+    }
+
     private String run(String... lines) throws Exception {
         Path input = directory.resolve("stdin.txt");
         Path output = directory.resolve("stdout.txt");
