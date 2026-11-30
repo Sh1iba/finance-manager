@@ -6,8 +6,7 @@ public class FinanceException extends RuntimeException {
         super(message);
     }
 
-    public FinanceException(
-            String message, Throwable cause) {
+    public FinanceException(String message, Throwable cause) {
         super(message, cause);
     }
 }
