@@ -2,12 +2,14 @@ package io.github.sh1iba.financemanager.cli;
 
 import io.github.sh1iba.financemanager.exception.FinanceException;
 import io.github.sh1iba.financemanager.infrastructure.ReportExporter;
+import io.github.sh1iba.financemanager.model.TransactionType;
 import io.github.sh1iba.financemanager.model.User;
 import io.github.sh1iba.financemanager.model.Wallet;
 import io.github.sh1iba.financemanager.repository.WalletRepository;
 import io.github.sh1iba.financemanager.service.*;
 import io.github.sh1iba.financemanager.utils.WalletSnapshotStorage;
 
+import java.math.BigDecimal;
 import java.util.Scanner;
 
 public class ConsoleApp {
@@ -95,11 +97,44 @@ public class ConsoleApp {
 
     private void handleUserCommand(String command) {
         switch (command) {
+            case "category" -> createCategory();
+            case "income" -> recordTransaction(TransactionType.INCOME);
+            case "expense" -> recordTransaction(TransactionType.EXPENSE);
+            case "balance" -> showBalance();
             case "logout" -> logout();
             case "help" -> printer.printHelp(true);
             case "exit" -> exit();
             default -> printer.printError("Неизвестная команда. Введите help.");
         }
+    }
+
+    private void createCategory() {
+        String name = readLine("Название категории");
+        TransactionType type = switch (readLine("Тип (income или expense)").strip()) {
+            case "income" -> TransactionType.INCOME;
+            case "expense" -> TransactionType.EXPENSE;
+            default -> throw new FinanceException("Введите тип income или expense.");
+        };
+        walletService.createCategory(currentWallet, name, type);
+        printer.printSuccess("Категория создана.");
+    }
+
+    private void recordTransaction(TransactionType type) {
+        String category = readLine("Категория");
+        BigDecimal amount = parser.parseAmount(readLine("Сумма"));
+        if (type == TransactionType.INCOME) {
+            walletService.addIncome(currentWallet, category, amount);
+        } else {
+            walletService.addExpense(currentWallet, category, amount);
+        }
+        printer.printSuccess("Операция добавлена.");
+        printer.printAlerts(alertService.getAlerts(currentWallet));
+    }
+
+    private void showBalance() {
+        BigDecimal income = reportService.getTotalIncome(currentWallet);
+        BigDecimal expense = reportService.getTotalExpense(currentWallet);
+        printer.printBalance(income, expense);
     }
 
     private void register() {
