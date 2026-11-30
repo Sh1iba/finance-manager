@@ -7,7 +7,16 @@ import java.util.List;
 
 public class ConsolePrinter {
     public void printHelp(boolean authorized) {
-        throw new UnsupportedOperationException();
+        if (authorized) {
+            System.out.println("Команды: logout, help, exit");
+        } else {
+            System.out.println("Команды: register, login, help, exit");
+        }
+    }
+
+    public void printPrompt(String prompt) {
+        System.out.print(prompt + ": ");
+        System.out.flush();
     }
 
     public void printReport(FinancialReport report) {
@@ -23,10 +32,10 @@ public class ConsolePrinter {
     }
 
     public void printError(String message) {
-        throw new UnsupportedOperationException();
+        System.out.println("Ошибка: " + message);
     }
 
     public void printSuccess(String message) {
-        throw new UnsupportedOperationException();
+        System.out.println(message);
     }
 }

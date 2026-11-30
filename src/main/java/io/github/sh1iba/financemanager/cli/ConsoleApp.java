@@ -1,5 +1,6 @@
 package io.github.sh1iba.financemanager.cli;
 
+import io.github.sh1iba.financemanager.exception.FinanceException;
 import io.github.sh1iba.financemanager.infrastructure.ReportExporter;
 import io.github.sh1iba.financemanager.model.User;
 import io.github.sh1iba.financemanager.model.Wallet;
@@ -60,30 +61,89 @@ public class ConsoleApp {
     }
 
     public void run() {
-        throw new UnsupportedOperationException();
+        running = true;
+        printer.printHelp(currentUser != null);
+        while (running && scanner.hasNextLine()) {
+            String command = scanner.nextLine().strip();
+            if (command.isEmpty()) {
+                continue;
+            }
+            try {
+                if (currentUser == null) {
+                    handleGuestCommand(command);
+                } else {
+                    handleUserCommand(command);
+                }
+            } catch (FinanceException e) {
+                printer.printError(e.getMessage());
+            }
+        }
+        if (running) {
+            exit();
+        }
     }
 
     private void handleGuestCommand(String command) {
-        throw new UnsupportedOperationException();
+        switch (command) {
+            case "register" -> register();
+            case "login" -> login();
+            case "help" -> printer.printHelp(false);
+            case "exit" -> exit();
+            default -> printer.printError("Неизвестная команда. Введите help.");
+        }
     }
 
     private void handleUserCommand(String command) {
-        throw new UnsupportedOperationException();
+        switch (command) {
+            case "logout" -> logout();
+            case "help" -> printer.printHelp(true);
+            case "exit" -> exit();
+            default -> printer.printError("Неизвестная команда. Введите help.");
+        }
     }
 
     private void register() {
-        throw new UnsupportedOperationException();
+        String login = readLine("Логин");
+        String password = readLine("Пароль");
+        authService.register(login, password);
+        printer.printSuccess("Пользователь зарегистрирован. Для входа введите login.");
     }
 
     private void login() {
-        throw new UnsupportedOperationException();
+        String login = readLine("Логин");
+        String password = readLine("Пароль");
+        User user = authService.login(login, password);
+        Wallet wallet = walletRepository.findByLogin(user.getLogin())
+                .orElseGet(() -> new Wallet(user.getLogin()));
+        currentUser = user;
+        currentWallet = wallet;
+        printer.printSuccess("Вы вошли как " + user.getLogin() + ".");
+        printer.printHelp(true);
     }
 
     private void logout() {
-        throw new UnsupportedOperationException();
+        walletRepository.save(currentWallet);
+        currentWallet = null;
+        currentUser = null;
+        printer.printSuccess("Кошелёк сохранён.");
+        printer.printHelp(false);
     }
 
     private void exit() {
-        throw new UnsupportedOperationException();
+        if (currentWallet != null) {
+            walletRepository.save(currentWallet);
+            currentWallet = null;
+            currentUser = null;
+        }
+        running = false;
     }
+
+    private String readLine(String prompt) {
+        printer.printPrompt(prompt);
+        if (!scanner.hasNextLine()) {
+            throw new FinanceException("Ввод завершён.");
+        }
+        return scanner.nextLine();
+    }
+
 }
