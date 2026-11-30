@@ -36,7 +36,7 @@ public class Wallet {
     }
 
     public void addTransaction(Transaction transaction) {
-        throw new UnsupportedOperationException();
+        transactions.add(transaction);
     }
 
     public void addCategory(Category category) {
