@@ -12,6 +12,22 @@ public class Transaction {
     private final LocalDateTime date;
     private final String description;
 
+    public Transaction(
+            UUID id,
+            TransactionType type,
+            BigDecimal amount,
+            UUID categoryId,
+            LocalDateTime date,
+            String description
+    ) {
+        this.id = id;
+        this.type = type;
+        this.amount = amount;
+        this.categoryId = categoryId;
+        this.date = date;
+        this.description = description;
+    }
+
     public UUID getId() {
         return id;
     }

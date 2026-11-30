@@ -7,6 +7,12 @@ public class Category {
     private String name;
     private final TransactionType type;
 
+    public Category(UUID id, String name, TransactionType type) {
+        this.id = id;
+        this.name = name;
+        this.type = type;
+    }
+
     public UUID getId() {
         return id;
     }

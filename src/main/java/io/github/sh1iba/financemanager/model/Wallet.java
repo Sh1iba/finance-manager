@@ -1,6 +1,9 @@
 package io.github.sh1iba.financemanager.model;
 
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public class Wallet {
@@ -8,6 +11,13 @@ public class Wallet {
     private final List<Transaction> transactions;
     private final Map<UUID, Category> categories;
     private final Map<UUID, Budget> budgets;
+
+    public Wallet(String ownerLogin) {
+        this.ownerLogin = ownerLogin;
+        this.transactions = new ArrayList<>();
+        this.categories = new LinkedHashMap<>();
+        this.budgets = new LinkedHashMap<>();
+    }
 
     public String getOwnerLogin() {
         return ownerLogin;
@@ -25,13 +35,23 @@ public class Wallet {
         return budgets;
     }
 
-    public void addTransaction(Transaction transaction);
+    public void addTransaction(Transaction transaction) {
+        throw new UnsupportedOperationException();
+    }
 
-    public void addCategory(Category category);
+    public void addCategory(Category category) {
+        throw new UnsupportedOperationException();
+    }
 
-    public void removeCategory(UUID categoryId);
+    public void removeCategory(UUID categoryId) {
+        throw new UnsupportedOperationException();
+    }
 
-    public void setBudget(Budget budget);
+    public void setBudget(Budget budget) {
+        throw new UnsupportedOperationException();
+    }
 
-    public void removeBudget(UUID categoryId);
+    public void removeBudget(UUID categoryId) {
+        throw new UnsupportedOperationException();
+    }
 }
