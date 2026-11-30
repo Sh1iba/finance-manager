@@ -1,5 +1,7 @@
 package io.github.sh1iba.financemanager.cli;
 
+import io.github.sh1iba.financemanager.dto.FinancialReport;
+import io.github.sh1iba.financemanager.dto.ReportFilter;
 import io.github.sh1iba.financemanager.exception.FinanceException;
 import io.github.sh1iba.financemanager.infrastructure.ReportExporter;
 import io.github.sh1iba.financemanager.model.TransactionType;
@@ -10,7 +12,13 @@ import io.github.sh1iba.financemanager.service.*;
 import io.github.sh1iba.financemanager.utils.WalletSnapshotStorage;
 
 import java.math.BigDecimal;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.LinkedHashSet;
 import java.util.Scanner;
+import java.util.Set;
+import java.util.UUID;
 
 public class ConsoleApp {
     private final Scanner scanner;
@@ -101,6 +109,10 @@ public class ConsoleApp {
             case "income" -> recordTransaction(TransactionType.INCOME);
             case "expense" -> recordTransaction(TransactionType.EXPENSE);
             case "balance" -> showBalance();
+            case "budget" -> setBudget();
+            case "budgets" -> printer.printBudgets(budgetService.getBudgetStatuses(currentWallet));
+            case "report" -> showReport();
+            case "export" -> exportReport();
             case "logout" -> logout();
             case "help" -> printer.printHelp(true);
             case "exit" -> exit();
@@ -135,6 +147,63 @@ public class ConsoleApp {
         BigDecimal income = reportService.getTotalIncome(currentWallet);
         BigDecimal expense = reportService.getTotalExpense(currentWallet);
         printer.printBalance(income, expense);
+    }
+
+    private void setBudget() {
+        String category = readLine("Категория расходов");
+        BigDecimal limit = parser.parseAmount(readLine("Лимит"));
+        budgetService.setBudget(currentWallet, category, limit);
+        printer.printSuccess("Бюджет установлен.");
+        printer.printAlerts(alertService.checkBudgets(currentWallet));
+    }
+
+    private void showReport() {
+        printer.printReport(readReport());
+    }
+
+    private FinancialReport readReport() {
+        Set<UUID> categories = new LinkedHashSet<>();
+        String name = readLine("Категория для отчёта (пустая строка завершает выбор)").strip();
+        while (!name.isEmpty()) {
+            boolean found = false;
+            for (var category : currentWallet.getCategories().values()) {
+                if (category.getName().equalsIgnoreCase(name)) {
+                    categories.add(category.getId());
+                    found = true;
+                }
+            }
+            if (!found) {
+                throw new FinanceException("Категория не найдена: " + name);
+            }
+            name = readLine("Следующая категория (или пустая строка)").strip();
+        }
+        LocalDate from = parser.parseDate(readLine("Начало периода (ГГГГ-ММ-ДД или пусто)"));
+        LocalDate to = parser.parseDate(readLine("Конец периода (ГГГГ-ММ-ДД или пусто)"));
+        return reportService.generateReport(currentWallet, new ReportFilter(categories, from, to));
+    }
+
+    private void exportReport() {
+        FinancialReport report = readReport();
+        String format = readLine("Формат (json или csv)").strip();
+        if (!format.equals("json") && !format.equals("csv")) {
+            throw new FinanceException("Выберите формат json или csv.");
+        }
+        String filename = readLine("Путь к новому файлу").strip();
+        if (filename.isEmpty()) {
+            throw new FinanceException("Укажите путь к файлу.");
+        }
+        Path path;
+        try {
+            path = Path.of(filename);
+        } catch (InvalidPathException e) {
+            throw new FinanceException("Некорректный путь к файлу.", e);
+        }
+        if (format.equals("json")) {
+            reportExporter.exportJson(report, path);
+        } else {
+            reportExporter.exportCsv(report, path);
+        }
+        printer.printSuccess("Отчёт сохранён в " + path + ".");
     }
 
     private void register() {

@@ -9,7 +9,7 @@ import java.util.List;
 public class ConsolePrinter {
     public void printHelp(boolean authorized) {
         if (authorized) {
-            System.out.println("Команды: category, income, expense, balance, logout, help, exit");
+            System.out.println("Команды: category, income, expense, balance, budget, budgets, report, export, logout, help, exit");
         } else {
             System.out.println("Команды: register, login, help, exit");
         }
@@ -21,11 +21,29 @@ public class ConsolePrinter {
     }
 
     public void printReport(FinancialReport report) {
-        throw new UnsupportedOperationException();
+        printBalance(report.totalIncome(), report.totalExpense());
+        System.out.println("Доходы по категориям:");
+        report.incomeByCategory().forEach((name, amount) -> printCategoryTotal(name, amount));
+        System.out.println("Расходы по категориям:");
+        report.expenseByCategory().forEach((name, amount) -> printCategoryTotal(name, amount));
+        printBudgets(report.budgets());
     }
 
     public void printBudgets(List<BudgetStatus> budgets) {
-        throw new UnsupportedOperationException();
+        if (budgets.isEmpty()) {
+            System.out.println("Бюджеты пока не установлены.");
+            return;
+        }
+        System.out.println("Бюджеты по категориям за всё время:");
+        for (BudgetStatus budget : budgets) {
+            System.out.println(budget.categoryName() + ": лимит " + budget.limit().toPlainString()
+                    + ", потрачено " + budget.spent().toPlainString()
+                    + ", остаток " + budget.remaining().toPlainString());
+        }
+    }
+
+    private void printCategoryTotal(String name, BigDecimal amount) {
+        System.out.println(name + ": " + amount.toPlainString());
     }
 
     public void printAlerts(List<String> alerts) {

@@ -4,6 +4,7 @@ import io.github.sh1iba.financemanager.exception.FinanceException;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 public class CommandParser {
@@ -20,6 +21,13 @@ public class CommandParser {
     }
 
     public LocalDate parseDate(String input) {
-        throw new UnsupportedOperationException();
+        if (input.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(input.strip());
+        } catch (DateTimeParseException e) {
+            throw new FinanceException("Введите дату в формате ГГГГ-ММ-ДД.", e);
+        }
     }
 }
