@@ -40,11 +40,12 @@ public class Wallet {
     }
 
     public void addCategory(Category category) {
-        throw new UnsupportedOperationException();
+        categories.put(category.getId(), category);
     }
 
     public void removeCategory(UUID categoryId) {
-        throw new UnsupportedOperationException();
+        categories.remove(categoryId);
+        budgets.remove(categoryId);
     }
 
     public void setBudget(Budget budget) {

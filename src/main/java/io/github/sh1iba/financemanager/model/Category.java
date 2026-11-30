@@ -25,7 +25,7 @@ public class Category {
         return type;
     }
 
-    public void rename(String categoryName){
-
+    public void rename(String categoryName) {
+        this.name = categoryName;
     }
 }

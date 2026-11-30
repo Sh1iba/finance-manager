@@ -12,6 +12,10 @@ public class Transaction {
     private final LocalDateTime date;
     private final String description;
 
+    public Transaction(TransactionType type, BigDecimal amount, UUID categoryId) {
+        this(UUID.randomUUID(), type, amount, categoryId, LocalDateTime.now(), "");
+    }
+
     public Transaction(
             UUID id,
             TransactionType type,
