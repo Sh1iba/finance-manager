@@ -113,6 +113,7 @@ public class ConsoleApp {
             case "budgets" -> printer.printBudgets(budgetService.getBudgetStatuses(currentWallet));
             case "report" -> showReport();
             case "export" -> exportReport();
+            case "transfer" -> transfer();
             case "logout" -> logout();
             case "help" -> printer.printHelp(true);
             case "exit" -> exit();
@@ -204,6 +205,14 @@ public class ConsoleApp {
             reportExporter.exportCsv(report, path);
         }
         printer.printSuccess("Отчёт сохранён в " + path + ".");
+    }
+
+    private void transfer() {
+        String recipient = readLine("Логин получателя");
+        BigDecimal amount = parser.parseAmount(readLine("Сумма перевода"));
+        transferService.transfer(currentWallet, recipient, amount);
+        printer.printSuccess("Перевод выполнен.");
+        printer.printAlerts(alertService.getAlerts(currentWallet));
     }
 
     private void register() {

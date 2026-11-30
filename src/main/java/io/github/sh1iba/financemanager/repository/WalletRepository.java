@@ -7,5 +7,7 @@ import java.util.Optional;
 public interface WalletRepository {
     void save(Wallet wallet);
 
+    void saveTransfer(Wallet sender, Wallet recipient);
+
     Optional<Wallet> findByLogin(String login);
 }

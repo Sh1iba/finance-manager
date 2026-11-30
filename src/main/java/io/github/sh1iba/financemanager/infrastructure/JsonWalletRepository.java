@@ -24,21 +24,23 @@ public class JsonWalletRepository implements WalletRepository {
     }
 
     @Override
-    public void save(Wallet wallet) {
+    public synchronized void save(Wallet wallet) {
         try {
-            JsonFiles.write(objectMapper, resolveWalletPath(wallet.getOwnerLogin()), wallet);
+            recoverTransfer();
+            writeWallet(wallet);
         } catch (IOException e) {
             throw new FinanceException("Не удалось сохранить кошелёк.", e);
         }
     }
 
     @Override
-    public Optional<Wallet> findByLogin(String login) {
+    public synchronized Optional<Wallet> findByLogin(String login) {
         Path path = resolveWalletPath(login);
-        if (Files.notExists(path)) {
-            return Optional.empty();
-        }
         try {
+            recoverTransfer();
+            if (Files.notExists(path)) {
+                return Optional.empty();
+            }
             Wallet wallet = objectMapper.readValue(path.toFile(), Wallet.class);
             if (wallet == null || !login.equals(wallet.getOwnerLogin())) {
                 throw new FinanceException("Данные кошелька не соответствуют пользователю.");
@@ -48,6 +50,37 @@ public class JsonWalletRepository implements WalletRepository {
             throw new FinanceException("Не удалось загрузить кошелёк.", e);
         }
     }
+
+    @Override
+    public synchronized void saveTransfer(Wallet sender, Wallet recipient) {
+        try {
+            recoverTransfer();
+            JsonFiles.write(objectMapper, transferPath(), new PendingTransfer(sender, recipient));
+        } catch (IOException e) {
+            throw new FinanceException("Не удалось сохранить перевод.", e);
+        }
+    }
+
+    private void recoverTransfer() throws IOException {
+        Path journal = transferPath();
+        if (Files.notExists(journal)) {
+            return;
+        }
+        PendingTransfer transfer = objectMapper.readValue(journal.toFile(), PendingTransfer.class);
+        writeWallet(transfer.sender());
+        writeWallet(transfer.recipient());
+        Files.delete(journal);
+    }
+
+    private void writeWallet(Wallet wallet) throws IOException {
+        JsonFiles.write(objectMapper, resolveWalletPath(wallet.getOwnerLogin()), wallet);
+    }
+
+    private Path transferPath() {
+        return dataDirectory.resolve("pending-transfer.json");
+    }
+
+    private record PendingTransfer(Wallet sender, Wallet recipient) {}
 
     private Path resolveWalletPath(String login) {
         try {

@@ -9,7 +9,7 @@ import java.util.List;
 public class ConsolePrinter {
     public void printHelp(boolean authorized) {
         if (authorized) {
-            System.out.println("Команды: category, income, expense, balance, budget, budgets, report, export, logout, help, exit");
+            System.out.println("Команды: category, income, expense, balance, budget, budgets, report, export, transfer, logout, help, exit");
         } else {
             System.out.println("Команды: register, login, help, exit");
         }
