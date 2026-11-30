@@ -2,27 +2,36 @@ package io.github.sh1iba.financemanager.service;
 
 import io.github.sh1iba.financemanager.model.Wallet;
 
-import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 
 public class AlertService {
     private final BudgetService budgetService;
-
-    private static final BigDecimal WARNING_THRESHOLD =
-            new BigDecimal("0.80");
+    private final ReportService reportService;
 
     public AlertService(BudgetService budgetService) {
         this.budgetService = budgetService;
+        this.reportService = new ReportService(budgetService);
     }
+
     public List<String> checkBudgets(Wallet wallet) {
-        throw new UnsupportedOperationException();
+        return budgetService.getBudgetStatuses(wallet).stream()
+                .filter(budget -> budget.remaining().signum() < 0)
+                .map(budget -> "Превышен бюджет категории «" + budget.categoryName()
+                        + "» на " + budget.remaining().abs().toPlainString() + ".")
+                .toList();
     }
 
     public List<String> checkBalance(Wallet wallet) {
-        throw new UnsupportedOperationException();
+        if (reportService.getTotalExpense(wallet).compareTo(reportService.getTotalIncome(wallet)) > 0) {
+            return List.of("Расходы превысили доходы.");
+        }
+        return List.of();
     }
 
     public List<String> getAlerts(Wallet wallet) {
-        throw new UnsupportedOperationException();
+        List<String> alerts = new ArrayList<>(checkBudgets(wallet));
+        alerts.addAll(checkBalance(wallet));
+        return alerts;
     }
 }
